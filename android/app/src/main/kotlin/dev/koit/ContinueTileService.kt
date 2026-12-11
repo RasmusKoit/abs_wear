@@ -16,7 +16,7 @@ import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.ListenableFuture
 import kotlin.concurrent.thread
 
-/** "Continue listening" tile: the latest book from the cached shelf; a tap opens its player. */
+/** The playing book, else the latest from the cached shelf; a tap opens its player. */
 class ContinueTileService : TileService() {
 
     override fun onTileRequest(
@@ -25,7 +25,8 @@ class ContinueTileService : TileService() {
         // Off the main thread: reads a file.
         thread {
             try {
-                completer.set(tile(ContinueTile.cachedBook(this)))
+                val playing = ContinueTile.playing
+                completer.set(tile(playing ?: ContinueTile.cachedBook(this), playing != null))
             } catch (e: Exception) {
                 completer.setException(e)
             }
@@ -40,13 +41,14 @@ class ContinueTileService : TileService() {
         "ContinueTileService.onTileResourcesRequest"
     }
 
-    private fun tile(book: ContinueTile.Book?): TileBuilders.Tile {
+    private fun tile(book: ContinueTile.Book?, playing: Boolean): TileBuilders.Tile {
         val column = LayoutElementBuilders.Column.Builder()
             .setHorizontalAlignment(LayoutElementBuilders.HORIZONTAL_ALIGN_CENTER)
         if (book == null) {
             column.addContent(text(applicationInfo.loadLabel(packageManager).toString(), 16f, WHITE, 2))
         } else {
-            column.addContent(text(getString(R.string.continue_listening), 12f, GREY, 1))
+            val heading = if (playing) R.string.now_playing else R.string.continue_listening
+            column.addContent(text(getString(heading), 12f, GREY, 1))
                 .addContent(spacer(6f))
                 .addContent(text(book.title, 16f, WHITE, 3))
             if (book.author.isNotEmpty()) {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:abs_wear/app/continue_tile.dart';
 import 'package:abs_wear/player/darts/audio_player.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -18,6 +19,7 @@ class NowPlaying extends ChangeNotifier {
   String? _key;
   Future<bool> _ready = Future.value(false);
   Timer? _syncTimer;
+  StreamSubscription<bool>? _playingSub;
 
   bool _notifyQueued = false;
 
@@ -96,6 +98,21 @@ class NowPlaying extends ChangeNotifier {
       const Duration(minutes: 1),
       (_) => unawaited(controller.periodicSync()),
     );
+    // The tile shows the book while it plays.
+    _playingSub = controller.playingStream.listen(
+      (playing) => unawaited(
+        ContinueTile.showPlaying(
+          playing
+              ? TileBook(
+                  id: controller.libraryItemId,
+                  episodeId: controller.episodeId,
+                  title: controller.bookTitle,
+                  author: controller.bookAuthor,
+                )
+              : null,
+        ),
+      ),
+    );
     notifyListeners();
     return true;
   }
@@ -111,6 +128,11 @@ class NowPlaying extends ChangeNotifier {
   Future<void> _release() {
     _syncTimer?.cancel();
     _syncTimer = null;
+    if (_playingSub != null) {
+      unawaited(_playingSub!.cancel());
+      _playingSub = null;
+      unawaited(ContinueTile.showPlaying(null));
+    }
     final controller = _controller;
     _controller = null;
     _key = null;
