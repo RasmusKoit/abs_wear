@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="continue_listening">Nghe tiếp</string>
+    <string name="now_playing">Đang phát</string>
 </resources>
