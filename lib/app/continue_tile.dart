@@ -11,6 +11,21 @@ class TileOpen {
   final String? episodeId;
 }
 
+/// The playing book, as the tile shows it.
+class TileBook {
+  const TileBook({
+    required this.id,
+    required this.title,
+    required this.author,
+    this.episodeId,
+  });
+
+  final String id;
+  final String? episodeId;
+  final String title;
+  final String author;
+}
+
 /// The watch tile (ContinueTileService), through MainActivity.
 class ContinueTile {
   const ContinueTile._();
@@ -64,6 +79,29 @@ class ContinueTile {
   static Future<void> forgetShelf(SharedPreferences prefs) async {
     await prefs.remove(shelfPref);
     unawaited(refresh());
+  }
+
+  static TileBook? _playing;
+
+  /// Shows [book] as "Now playing", or the shelf again when null.
+  static Future<void> showPlaying(TileBook? book) async {
+    if (book == null && _playing == null) return;
+    _playing = book;
+    try {
+      await channel.invokeMethod<void>(
+        'playing',
+        book == null
+            ? null
+            : {
+                'id': book.id,
+                'episodeId': book.episodeId,
+                'title': book.title,
+                'author': book.author,
+              },
+      );
+    } on Exception {
+      // No platform side (tests).
+    }
   }
 
   /// Asks the system to redraw the tile; fails silently (e.g. in tests).

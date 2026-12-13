@@ -97,10 +97,14 @@ class MainActivity : AudioServiceActivity() {
             // A download dies with its Dart isolate, and nothing else would
             // stop the service, wake lock and Wi-Fi it holds.
             flutterEngine.addEngineLifecycleListener(object : FlutterEngine.EngineLifecycleListener {
-                override fun onPreEngineRestart() = releaseDownload(context)
+                override fun onPreEngineRestart() {
+                    releaseDownload(context)
+                    ContinueTile.setPlaying(context, null)
+                }
 
                 override fun onEngineWillDestroy() {
                     releaseDownload(context)
+                    ContinueTile.setPlaying(context, null)
                     DownloadService.onCancel = null
                 }
             })

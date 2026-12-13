@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:abs_wear/app/continue_tile.dart';
 import 'package:abs_wear/library/view/library_page.dart';
 import 'package:abs_wear/player/darts/audio_player.dart';
 import 'package:abs_wear/player/darts/now_playing.dart';
@@ -16,6 +17,10 @@ class _FakeController extends AudioPlayerController {
 
   final Completer<bool> setup = Completer<bool>();
   int closes = 0;
+  final playing = StreamController<bool>.broadcast(sync: true);
+
+  @override
+  Stream<bool> get playingStream => playing.stream;
 
   @override
   Future<bool> setupPlayer(
@@ -27,6 +32,8 @@ class _FakeController extends AudioPlayerController {
   }) {
     libraryItemId = libItemId;
     serverUrl = srvUrl;
+    bookTitle = 'Title $libItemId';
+    bookAuthor = 'Author';
     return setup.future;
   }
 
@@ -65,6 +72,40 @@ void main() {
     token: 't',
     user: 'u',
   );
+
+  test('the tile shows the book only while it plays', () async {
+    final sent = <Object?>[];
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          ..setMockMethodCallHandler(ContinueTile.channel, (call) async {
+            if (call.method == 'playing') {
+              sent.add((call.arguments as Map<Object?, Object?>?)?['title']);
+            }
+            return null;
+          });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(ContinueTile.channel, null),
+    );
+    final first = open('li_1');
+    made.single.setup.complete(true);
+    await first.ready;
+    expect(sent, isEmpty);
+
+    made.single.playing.add(true);
+    made.single.playing.add(false);
+    made.single.playing.add(true);
+    expect(sent, ['Title li_1', null, 'Title li_1']);
+
+    // Another book closes the first: not playing until it starts.
+    final second = open('li_2');
+    expect(sent.last, isNull);
+    made.last.setup.complete(true);
+    await second.ready;
+    made.last.playing.add(true);
+    expect(sent.last, 'Title li_2');
+    await nowPlaying.stop();
+    expect(sent.last, isNull);
+  });
 
   test('opening the playing book again attaches to it', () async {
     final first = open('li_1');

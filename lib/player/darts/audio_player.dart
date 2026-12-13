@@ -526,6 +526,9 @@ class AudioPlayerController extends ChangeNotifier {
   /// Serialises syncs so overlapping calls don't double-report time.
   Future<void> _syncChain = Future.value();
 
+  /// Whether the book is playing, on every change.
+  Stream<bool> get playingStream => player.playingStream;
+
   void _notify() {
     if (!_closed) notifyListeners();
   }

@@ -16,6 +16,11 @@ object ContinueTile {
     private var channel: MethodChannel? = null
     private var pending: Map<String, String?>? = null
 
+    /** The book playing now; gone with the process, like the playback. */
+    @Volatile
+    var playing: Book? = null
+        private set
+
     fun register(flutterEngine: FlutterEngine, context: Context) {
         channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "continue_tile").apply {
             setMethodCallHandler { call, result ->
@@ -23,6 +28,20 @@ object ContinueTile {
                     "take" -> {
                         result.success(pending)
                         pending = null
+                    }
+                    "playing" -> {
+                        setPlaying(
+                            context,
+                            call.argument<String>("id")?.let {
+                                Book(
+                                    id = it,
+                                    episodeId = call.argument("episodeId"),
+                                    title = call.argument<String>("title") ?: "",
+                                    author = call.argument<String>("author") ?: "",
+                                )
+                            },
+                        )
+                        result.success(null)
                     }
                     "refresh" -> {
                         requestUpdate(context)
@@ -43,6 +62,12 @@ object ContinueTile {
         if (!fresh || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         pending = mapOf("id" to id, "episodeId" to episode)
         channel?.invokeMethod("open", null)
+    }
+
+    fun setPlaying(context: Context, book: Book?) {
+        if (playing == book) return
+        playing = book
+        requestUpdate(context)
     }
 
     fun requestUpdate(context: Context) {

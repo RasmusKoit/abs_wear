@@ -1,6 +1,6 @@
 name: abs_wear
 description: AudioBookShelf on your watch!
-version: 1.2.0+22
+version: 1.2.1+23
 publish_to: none
 
 environment:
