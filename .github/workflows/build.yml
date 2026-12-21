@@ -135,6 +135,8 @@ jobs:
           packageName: dev.koit.abs_wear
           releaseFiles: build/app/outputs/bundle/productionRelease/*.aab
           mappingFile: build/app/outputs/mapping/productionRelease/mapping.txt
+          # Play's "What's new": update for every release.
+          whatsNewDirectory: distribution/whatsnew
           releaseName: ${{ env.BUILD_NAME }} (${{ env.BUILD_NUMBER }})
           track: ${{ inputs.play_track }}
           status: ${{ inputs.play_status }}
