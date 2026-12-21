@@ -31,6 +31,7 @@ class FakeServers {
     this.idpAuthorizeUrl,
     this.buttonText,
     this.autoLaunch = false,
+    this.sourcesOnly = false,
   });
 
   final bool openid;
@@ -48,6 +49,9 @@ class FakeServers {
 
   /// Authentik asks for the username and password on one page.
   final bool passwordOnFirstPage;
+
+  /// Authentik's first page has no field, only a source's button (Google).
+  final bool sourcesOnly;
 
   /// While set and not completed, `/auth/openid` doesn't answer yet (a slow
   /// server).
@@ -217,6 +221,11 @@ class FakeServers {
                 ? {
                     'component': 'ak-stage-identification',
                     'application_pre': 'Audiobookshelf',
+                    'user_fields': sourcesOnly ? [] : ['email', 'username'],
+                    if (sourcesOnly)
+                      'sources': [
+                        {'name': 'Google'},
+                      ],
                     'password_fields': passwordOnFirstPage,
                     'captcha_stage': null,
                   }

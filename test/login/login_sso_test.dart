@@ -347,6 +347,21 @@ void main() {
       expect(prefs.getString('token'), 'legacy-token');
     });
 
+    testWidgets('offered when Authentik only has a Google button', (
+      tester,
+    ) async {
+      final phone = FakePhoneAuth();
+      LoginPageState.phoneAuth = phone;
+      final servers = FakeServers(sourcesOnly: true);
+      await http.runWithClient(() async {
+        await startSso(tester);
+        await tapContinueOnPhone(tester);
+        await tester.pumpAndSettle();
+      }, () => servers.client);
+      expect(phone.opened.single.queryParameters['redirect_uri'], fakeRelayUri);
+      expect(find.text('Hello wear'), findsOneWidget);
+    });
+
     testWidgets('no phone to continue on', (tester) async {
       LoginPageState.phoneAuth = FakePhoneAuth(
         error: PhoneAuthError.phoneUnavailable,
