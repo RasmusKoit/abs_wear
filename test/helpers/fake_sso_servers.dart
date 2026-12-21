@@ -221,7 +221,9 @@ class FakeServers {
                 ? {
                     'component': 'ak-stage-identification',
                     'application_pre': 'Audiobookshelf',
-                    'user_fields': sourcesOnly ? <String>[] : ['email', 'username'],
+                    'user_fields': sourcesOnly
+                        ? <String>[]
+                        : ['email', 'username'],
                     if (sourcesOnly)
                       'sources': [
                         {'name': 'Google'},
