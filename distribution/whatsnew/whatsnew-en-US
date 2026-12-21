@@ -1,0 +1,1 @@
+Fixed: SSO login got stuck on the username question when an Authentik server only offers another sign-in, such as Google. The watch now offers "Continue on phone", which finishes the login on your paired Android phone.
