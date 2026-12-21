@@ -122,6 +122,14 @@ class AuthentikAdapter implements IdpAdapter {
         if (challenge['captcha_stage'] != null) {
           throw const SsoException(SsoError.unsupportedStep, 'captcha');
         }
+        // Only buttons for other sign-ins (e.g. Google), nothing to type:
+        // Authentik's web page jumps to the source, the watch can't.
+        final fields = challenge['user_fields'] as List?;
+        if (fields != null &&
+            fields.isEmpty &&
+            challenge['password_fields'] != true) {
+          throw const SsoException(SsoError.unsupportedStep, 'sources only');
+        }
         _app = challenge['application_pre'] as String? ?? _app;
         return SsoPrompt([
           SsoField.username,
