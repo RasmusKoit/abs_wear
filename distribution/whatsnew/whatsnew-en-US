@@ -1,1 +1,2 @@
+Fixed: on Wear OS 5 watches the Continue Listening tile did not update. It now shows the book you are playing.
 Fixed: SSO login got stuck on the username question when an Authentik server only offers another sign-in, such as Google. The watch now offers "Continue on phone", which finishes the login on your paired Android phone.
