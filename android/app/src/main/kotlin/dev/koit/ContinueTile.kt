@@ -2,6 +2,7 @@ package dev.koit.abs_wear
 
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.wear.tiles.TileService
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -71,7 +72,12 @@ object ContinueTile {
     }
 
     fun requestUpdate(context: Context) {
-        TileService.getUpdater(context).requestUpdate(ContinueTileService::class.java)
+        // Also runs while the engine shuts down; a stale tile beats a crash.
+        try {
+            TileService.getUpdater(context).requestUpdate(ContinueTileService::class.java)
+        } catch (e: RuntimeException) {
+            Log.w("ContinueTile", "Tile update failed", e)
+        }
     }
 
     data class Book(val id: String, val episodeId: String?, val title: String, val author: String)

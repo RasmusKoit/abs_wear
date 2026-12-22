@@ -80,7 +80,7 @@ Future<void> resetServerProgress() async {
     body: jsonEncode({'username': absUser, 'password': absPassword}),
   );
   final user = (jsonDecode(login.body) as Map<String, dynamic>)['user'];
-  final token = (user as Map<String, dynamic>)['token'] as String;
+  final token = (user as Map<String, dynamic>)['accessToken'] as String;
   final headers = {
     'Authorization': 'Bearer $token',
     'Content-Type': 'application/json',
@@ -129,7 +129,7 @@ Future<double> serverProgress(String title) async {
   final user =
       (jsonDecode(login.body) as Map<String, dynamic>)['user']
           as Map<String, dynamic>;
-  final headers = {'Authorization': 'Bearer ${user['token']}'};
+  final headers = {'Authorization': 'Bearer ${user['accessToken']}'};
   final me = await http.get(Uri.parse('$absUrl/api/me'), headers: headers);
   final progress =
       (jsonDecode(me.body) as Map<String, dynamic>)['mediaProgress'] as List;
@@ -157,7 +157,7 @@ Future<String> itemId(String title) async {
   final user =
       (jsonDecode(login.body) as Map<String, dynamic>)['user']
           as Map<String, dynamic>;
-  final headers = {'Authorization': 'Bearer ${user['token']}'};
+  final headers = {'Authorization': 'Bearer ${user['accessToken']}'};
   final me = await http.get(Uri.parse('$absUrl/api/me'), headers: headers);
   final progress =
       (jsonDecode(me.body) as Map<String, dynamic>)['mediaProgress'] as List;
@@ -188,7 +188,7 @@ Future<(int, String)> bookAt(int index) async {
   final user =
       (jsonDecode(login.body) as Map<String, dynamic>)['user']
           as Map<String, dynamic>;
-  final headers = {'Authorization': 'Bearer ${user['token']}'};
+  final headers = {'Authorization': 'Bearer ${user['accessToken']}'};
   final libs = await http.get(
     Uri.parse('$absUrl/api/libraries'),
     headers: headers,
@@ -230,7 +230,7 @@ Future<Map<String, String>> apiHeaders() async {
       (jsonDecode(login.body) as Map<String, dynamic>)['user']
           as Map<String, dynamic>;
   return {
-    'Authorization': 'Bearer ${user['token']}',
+    'Authorization': 'Bearer ${user['accessToken']}',
     'Content-Type': 'application/json',
   };
 }

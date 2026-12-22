@@ -23,7 +23,7 @@ if [ "$(curl -fs "$URL/status" | j 'd["isInit"]')" = "False" ]; then
 fi
 
 login() { curl -fs -X POST "$URL/login" -H 'Content-Type: application/json' \
-  -d "$(creds "$1" "$2")" | j 'd["user"]["token"]'; }
+  -d "$(creds "$1" "$2")" | j 'd["user"]["accessToken"]'; }
 ROOT=$(login "$ABS_ROOT_USER" "$ABS_ROOT_PASSWORD")
 auth=(-H "Authorization: Bearer $ROOT" -H 'Content-Type: application/json')
 
