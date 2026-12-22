@@ -124,10 +124,9 @@ class AuthentikAdapter implements IdpAdapter {
         }
         // Only buttons for other sign-ins (e.g. Google), nothing to type:
         // Authentik's web page jumps to the source, the watch can't.
+        // A password field doesn't help: without a user field all are refused.
         final fields = challenge['user_fields'] as List?;
-        if (fields != null &&
-            fields.isEmpty &&
-            challenge['password_fields'] != true) {
+        if (fields != null && fields.isEmpty) {
           throw const SsoException(SsoError.unsupportedStep, 'sources only');
         }
         _app = challenge['application_pre'] as String? ?? _app;

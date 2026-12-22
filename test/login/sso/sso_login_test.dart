@@ -79,6 +79,14 @@ void main() {
     );
   });
 
+  test('Authentik with a Google button and a lone password field', () async {
+    final servers = FakeServers(sourcesOnly: true, passwordOnFirstPage: true);
+    await expectLater(
+      SsoLogin.start(fakeAbsUrl, client: servers.client),
+      throwsA(_error(SsoError.unsupportedStep)),
+    );
+  });
+
   test('a server without SSO', () async {
     final servers = FakeServers(openid: false);
     await expectLater(

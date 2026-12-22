@@ -94,7 +94,7 @@ void main() {
     );
     final token =
         ((jsonDecode(login.body) as Map<String, dynamic>)['user']
-                as Map)['token']
+                as Map)['accessToken']
             as String;
     final libraries = await http.get(
       Uri.parse('$absUrl/api/libraries'),
